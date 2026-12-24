@@ -96,7 +96,7 @@ Striedajúce sa obraty (dno, vrch, dno, …). Ak prídu dva rovnaké za sebou, p
 - či nasledujúce dno/vrch držalo (vyššie dno / nižší vrch)
 - hĺbku návratu (nasledujúca protinoha / táto noha)
 
-Potrebuje aspoň 7 uložených obratov, kým začne zapisovať. Dovtedy tabuľka píše „zbieram históriu".
+Do 4 uložených obratov tabuľka píše „zbieram históriu obratov (n/5)". Od 5 obratov ukazuje štruktúru a obe podmienky. Nohy do vzorky zapisuje až od 7 obratov, dovtedy je v riadku vzorky „Podobné nohy: 0" a varianty chýbajú.
 
 ### Výber podobných nôh
 Pri bežiacej nohe vezme historické nohy rovnakého smeru s rovnakou štruktúrou a z nich N najpodobnejších podľa veľkosti posledných dvoch nôh (predvolene 30). Ak je zhodných menej než minimum (predvolene 8), vezme všetky nohy smeru a tabuľka to označí ako slabú vzorku.
@@ -104,7 +104,7 @@ Pri bežiacej nohe vezme historické nohy rovnakého smeru s rovnakou štruktúr
 ### Pravdepodobnosť
 Podmienená doterajším postupom nohy: počíta sa len z nôh, ktoré došli aspoň tam, kde je už aktuálna noha. Preto sa percentá počas nohy menia.
 
-### Varianty (max 10, predvolene 6 najpravdepodobnejších)
+### Varianty (8 typov, predvolene 6 najpravdepodobnejších)
 
 | Variant | Cieľ | Pravdepodobnosť |
 |---|---|---|
@@ -114,7 +114,7 @@ Podmienená doterajším postupom nohy: počíta sa len z nôh, ktoré došli as
 | Mediánový cieľ P50 | štart + medián | ~50 % |
 | Silný cieľ P75 | štart + 75. percentil | ~25 % |
 | Extrém P85 | štart + 85. percentil | ~15 % |
-| Návrat → vyššie dno / nižší vrch | cez medián späť o mediánový návrat | podiel nôh, po ktorých dno/vrch držalo |
+| Návrat → vyššie dno / nižší vrch | cez medián späť smerom k štartu o mediánový návrat (BUY noha späť dole, SELL noha späť hore), najviac 90 % nohy | podiel nôh, po ktorých dno/vrch držalo |
 | Zlyhanie → nižšie dno / vyšší vrch | najbližší uložený obrat za štartom | podiel nôh, po ktorých dno/vrch nedržalo |
 
 ### Vejár na grafe
@@ -125,7 +125,7 @@ Od aktuálnej ceny vedú čiary k cieľom. Farba zelená → červená podľa pr
 2. **Vzorka**: počet podobných nôh, historická miera prierazu T1, miera držania dna/vrchu, medián nohy a návratu.
 3. **Podmienka 1**: vyššie dno / nižší vrch než predošlé, ✓ alebo ✗.
 4. **Podmienka 2**: horný SELL / dolný BUY obrat T1 prerazený ✓, alebo drží ✗ s počtom chýbajúcich pipov.
-5. **Varianty V1 až V10**: scenár, cieľ, pips od ceny, pravdepodobnosť, odhad sviečok, poznámka.
+5. **Varianty V1 až V8** (podľa nastaveného maxima): scenár, cieľ, pips od ceny, pravdepodobnosť, odhad sviečok, poznámka.
 
 ---
 
@@ -145,5 +145,7 @@ Každý modul má vlastný hlavný prepínač „Zapnúť modul …", takže sa 
 
 ## Obmedzenia
 - Kód neprešiel kompilátorom TradingView v prostredí, kde vznikal. Pri chybe poslať hlášku s číslom riadku.
+- Postup bežiacej nohy sa meria od EMA štartu po high/low ceny, veľkosť historických nôh od EMA po EMA. Podmienená pravdepodobnosť je preto prísnejšia, než keby sa oboje meralo rovnako, a pri veľkom postupe môže stáť na pár nohách.
+- Každá tabuľka musí mať inú pozíciu. Dve tabuľky na rovnakej pozícii sa v TradingView navzájom nahradia.
 - Limity kreslenia 500 boxov, čiar a štítkov sú spoločné pre celý skript. Moduly pridávajú najviac ~100 boxov a ~130 čiar, najstaršie zóny jadra môžu zmiznúť skôr.
 - Pravdepodobnosti sú historické frekvencie z malej vzorky, nie predpoveď. Slúžia na porovnanie variantov medzi sebou.

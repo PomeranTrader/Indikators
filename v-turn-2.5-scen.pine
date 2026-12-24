@@ -1085,7 +1085,7 @@ if showScen and barstate.islast
             if not na(p50) and not na(retrMed) and not na(holdRate)
                 float mid = B + s * p50 * pip
                 float retr = math.min(retrMed, 0.9)
-                float hl = mid - s * retr * (mid - B)
+                float hl = mid - retr * (mid - B)
                 sc_add_variant(vName, vTarget, vMid, vProb, vNote, vKind, s == 1 ? "Návrat → vyššie dno" : "Návrat → nižší vrch", hl, mid, holdRate, "po mediáne návrat ~" + str.tostring(retrMed * 100, "#") + " % nohy, " + (s == 1 ? "dno" : "vrch") + " historicky drží v " + str.tostring(holdRate, "#") + " %", 1)
             if not na(holdRate)
                 float failT = not na(F) ? F : B - s * nz(p50, curLastLeg) * pip
