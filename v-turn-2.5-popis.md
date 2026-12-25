@@ -144,8 +144,9 @@ Od aktuálnej ceny vedú čiary k cieľom. Farba zelená → červená podľa pr
 Každý modul má vlastný hlavný prepínač „Zapnúť modul …", takže sa dá testovať zvlášť.
 
 ## Obmedzenia
-- Kód neprešiel kompilátorom TradingView v prostredí, kde vznikal. Pri chybe poslať hlášku s číslom riadku.
-- Postup bežiacej nohy sa meria od EMA štartu po high/low ceny, veľkosť historických nôh od EMA po EMA. Podmienená pravdepodobnosť je preto prísnejšia, než keby sa oboje meralo rovnako, a pri veľkom postupe môže stáť na pár nohách.
+- Všetky tri súbory prešli kompilátorom TradingView bez chýb a varovaní (`tools/pine_check.sh`, 25. 12. 2026). Kompilátor neodhalí chyby za behu, tie sa ukážu až na grafe. Pri chybe poslať hlášku s číslom riadku.
+- Postup bežiacej nohy sa meria od EMA štartu po high/low ceny, veľkosť historických nôh od EMA po EMA. Podmienená pravdepodobnosť je preto prísnejšia, než keby sa oboje meralo rovnako, a pri veľkom postupe môže stáť na pár nohách. Ak takú vzdialenosť prešla jediná podobná noha, ciele P25 až P85 splynú do jednej ceny a všetky ukážu 100 %. Ak ju neprešla žiadna, počíta sa z celej vzorky bez podmienky. Tabuľka tento počet nôh neukazuje.
 - Každá tabuľka musí mať inú pozíciu. Dve tabuľky na rovnakej pozícii sa v TradingView navzájom nahradia.
+- „Posun merača doprava“ držať pod 480. TradingView nedovolí kresliť viac ako 500 sviečok do budúcnosti a vstup v základni nemá horný limit.
 - Limity kreslenia 500 boxov, čiar a štítkov sú spoločné pre celý skript. Moduly pridávajú najviac ~100 boxov a ~130 čiar, najstaršie zóny jadra môžu zmiznúť skôr.
 - Pravdepodobnosti sú historické frekvencie z malej vzorky, nie predpoveď. Slúžia na porovnanie variantov medzi sebou.

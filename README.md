@@ -77,4 +77,4 @@ Logika: cena kmitá medzi BUY (dno) a SELL (vrch) obratmi EMA. Rast potrebuje vy
 | Riadok 1 tabuľky | smer nohy, štart, postup, štruktúra (UPTREND, DOWNTREND, kompresia, expanzia) |
 | Riadok 2 | veľkosť vzorky, historická miera prierazu T1, miera držania dna/vrchu, medián nohy a návratu |
 | Riadok 3 a 4 | živá kontrola podmienok: vyššie dno / nižší vrch než predošlé a prieraz opačného obratu T1 |
-| Varianty V1–V10 | Test T1, Prieraz → ďalší obrat T2, ciele P25 / P50 / P75 / P85, Návrat → vyššie dno / nižší vrch (cez medián), Zlyhanie → nižšie dno / vyšší vrch. Pravdepodobnosť je podmienená doterajším postupom nohy, ~Bary z mediánovej rýchlosti podobných nôh |
+| Varianty V1–V8 | Test T1, Prieraz → ďalší obrat T2, ciele P25 / P50 / P75 / P85, Návrat → vyššie dno / nižší vrch (cez medián), Zlyhanie → nižšie dno / vyšší vrch. Pravdepodobnosť je podmienená doterajším postupom nohy, ~Bary z mediánovej rýchlosti podobných nôh |
