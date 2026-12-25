@@ -104,7 +104,7 @@ Pri bežiacej nohe vezme historické nohy rovnakého smeru s rovnakou štruktúr
 ### Pravdepodobnosť
 Podmienená doterajším postupom nohy: počíta sa len z nôh, ktoré došli aspoň tam, kde je už aktuálna noha. Preto sa percentá počas nohy menia.
 
-Za percentom je počet nôh, z ktorých je vypočítané: `56 % z 9`. Pod 5 nôh pribudne ⚠ a riadok vzorky ukáže SLABÁ VZORKA. Ak tak ďaleko nedošla žiadna podobná noha, percentá sú z celej vzorky bez podmienky a tabuľka to napíše.
+Za percentom je počet nôh, z ktorých je vypočítané: `56 % z 9`. Pod 5 nôh pribudne ⚠ a riadok vzorky ukáže SLABÁ VZORKA. Ak tak ďaleko nedošla žiadna podobná noha, percentá sú z celej vzorky bez podmienky a tabuľka to napíše. Ciele P25 až P85 vtedy zmiznú, lebo ich cena už prešla, a nedosiahnuté T1 a T2 ukážu 0 %.
 
 Ak viac cieľov vyjde na rovnakú cenu, ukáže sa jeden riadok so spojeným názvom, napríklad `Silný cieľ P75 = P85`.
 
