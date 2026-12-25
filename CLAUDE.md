@@ -3,7 +3,7 @@
 ## Všeobecné
 - Kód sa do TradingView vkladá cez GitHub Raw odkaz na súbor vo vetve. Na konci každej odpovede o indikátore uviesť Raw odkaz. Náhľad v chate sa orezáva pri cca 16 000 znakoch, preto každý skript končí riadkom `// KONIEC SÚBORU – …`, podľa ktorého používateľ overí, že sa vložilo všetko.
 - Pine Script v6. Texty v tabuľkách a štítkoch po slovensky, názvy premenných po anglicky.
-- Pine kompilátor v prostredí nie je. Kód prechádzať ručne, držať sa vzorov z existujúceho skriptu. Pri chybe z TradingView používateľ pošle hlášku s číslom riadku.
+- Kompilácia: `tools/pine_check.sh subor.pine` pošle kód na verejný endpoint TradingView (pine-facade `translate_light`) a vypíše chyby a varovania s číslom riadku. Spustiť pred každým commitom Pine súboru. Prostredie musí povoľovať host `pine-facade.tradingview.com`. Endpoint odhalí syntaktické a sémantické chyby, nie runtime chyby (napr. prekročenie limitov za behu), tie sa prejavia až na grafe.
 - Nikdy nepoužívať názvy premenných, ktoré kolidujú so vstavanými priestormi Pine (`order`, `line`, `label`, `box`, `table`, `array`, `color`, `str`, `math`).
 
 ## V_Turn2.5 (súbory `v-turn-2.5*.pine`)
