@@ -1,6 +1,6 @@
 # V_Turn2.5 + V-Nohy + V-Scenáre – popis fungovania
 
-Posledná verzia: `v-turn-2.5-scen.pine` (Pine Script v6, overlay, 1168 riadkov).
+Posledná verzia: `v-turn-2.5-scen.pine` (Pine Script v6, overlay, 1189 riadkov).
 Vložiť celý súbor do Pine Editora v TradingView, posledný riadok musí byť
 `// KONIEC SÚBORU – V_Turn2.5 + doplnok V-Nohy + doplnok V-Scenáre`.
 Vhodné pre XAUUSD, forex aj crypto, časové rámce M15, H1, H4.
@@ -104,6 +104,10 @@ Pri bežiacej nohe vezme historické nohy rovnakého smeru s rovnakou štruktúr
 ### Pravdepodobnosť
 Podmienená doterajším postupom nohy: počíta sa len z nôh, ktoré došli aspoň tam, kde je už aktuálna noha. Preto sa percentá počas nohy menia.
 
+Za percentom je počet nôh, z ktorých je vypočítané: `56 % z 9`. Pod 5 nôh pribudne ⚠ a riadok vzorky ukáže SLABÁ VZORKA. Ak tak ďaleko nedošla žiadna podobná noha, percentá sú z celej vzorky bez podmienky a tabuľka to napíše.
+
+Ak viac cieľov vyjde na rovnakú cenu, ukáže sa jeden riadok so spojeným názvom, napríklad `Silný cieľ P75 = P85`.
+
 ### Varianty (8 typov, predvolene 6 najpravdepodobnejších)
 
 | Variant | Cieľ | Pravdepodobnosť |
@@ -122,10 +126,10 @@ Od aktuálnej ceny vedú čiary k cieľom. Farba zelená → červená podľa pr
 
 ### Tabuľka V-SCENÁRE
 1. **Smer a štruktúra**: BUY/SELL noha, štart, sviečky, postup v pipoch, UPTREND / DOWNTREND / kompresia / expanzia.
-2. **Vzorka**: počet podobných nôh, historická miera prierazu T1, miera držania dna/vrchu, medián nohy a návratu.
+2. **Vzorka**: počet podobných nôh, historická miera prierazu T1, miera držania dna/vrchu, medián nohy a návratu, počet nôh za percentami cieľov.
 3. **Podmienka 1**: vyššie dno / nižší vrch než predošlé, ✓ alebo ✗.
 4. **Podmienka 2**: horný SELL / dolný BUY obrat T1 prerazený ✓, alebo drží ✗ s počtom chýbajúcich pipov.
-5. **Varianty V1 až V8** (podľa nastaveného maxima): scenár, cieľ, pips od ceny, pravdepodobnosť, odhad sviečok, poznámka.
+5. **Varianty V1 až V8** (podľa nastaveného maxima): scenár, cieľ, pips od ceny, pravdepodobnosť s počtom nôh, odhad sviečok, poznámka.
 
 ---
 
@@ -145,7 +149,7 @@ Každý modul má vlastný hlavný prepínač „Zapnúť modul …", takže sa 
 
 ## Obmedzenia
 - Všetky tri súbory prešli kompilátorom TradingView bez chýb a varovaní (`tools/pine_check.sh`, 25. 12. 2026). Kompilátor neodhalí chyby za behu, tie sa ukážu až na grafe. Pri chybe poslať hlášku s číslom riadku.
-- Postup bežiacej nohy sa meria od EMA štartu po high/low ceny, veľkosť historických nôh od EMA po EMA. Podmienená pravdepodobnosť je preto prísnejšia, než keby sa oboje meralo rovnako, a pri veľkom postupe môže stáť na pár nohách. Ak takú vzdialenosť prešla jediná podobná noha, ciele P25 až P85 splynú do jednej ceny a všetky ukážu 100 %. Ak ju neprešla žiadna, počíta sa z celej vzorky bez podmienky. Tabuľka tento počet nôh neukazuje.
+- Postup bežiacej nohy sa meria od EMA štartu po high/low ceny, veľkosť historických nôh od EMA po EMA. Podmienená pravdepodobnosť je preto prísnejšia, než keby sa oboje meralo rovnako, a pri veľkom postupe môže stáť na pár nohách. Preto je pri každom percente počet nôh a pod 5 nôh značka ⚠.
 - Každá tabuľka musí mať inú pozíciu. Dve tabuľky na rovnakej pozícii sa v TradingView navzájom nahradia.
 - „Posun merača doprava“ držať pod 480. TradingView nedovolí kresliť viac ako 500 sviečok do budúcnosti a vstup v základni nemá horný limit.
 - Limity kreslenia 500 boxov, čiar a štítkov sú spoločné pre celý skript. Moduly pridávajú najviac ~100 boxov a ~130 čiar, najstaršie zóny jadra môžu zmiznúť skôr.

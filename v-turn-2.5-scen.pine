@@ -820,6 +820,7 @@ var scLabels = array.new_label()
 var float scMaxHigh = na
 var float scMinLow = na
 var bool scMerged = false
+int SC_WEAK_N = 5 // pod týmto počtom nôh je percento označené ako slabá vzorka
 
 // --- Pomocné funkcie modulu ---
 sc_add_record() =>
@@ -871,12 +872,27 @@ sc_eta(float remainingPips, float medSpeed, float medBars, int elapsed) =>
 
 sc_add_variant(string[] names, float[] targets, float[] mids, float[] probs, string[] notes, int[] kinds, string name, float target, float mid, float prob, string note, int kind) =>
     if not na(target) and not na(prob)
-        array.push(names, name)
-        array.push(targets, target)
-        array.push(mids, mid)
-        array.push(probs, prob)
-        array.push(notes, note)
-        array.push(kinds, kind)
+        // rovnaký cieľ v smere nohy sa neopakuje, názov sa pripojí k už pridanému variantu
+        int same = -1
+        if kind == 0 and array.size(targets) > 0
+            for i = 0 to array.size(targets) - 1
+                if array.get(kinds, i) == 0 and math.abs(array.get(targets, i) - target) < syminfo.mintick / 2
+                    same := i
+        if same >= 0
+            string[] parts = str.split(name, " ")
+            array.set(names, same, array.get(names, same) + " = " + array.get(parts, array.size(parts) - 1))
+            array.set(notes, same, "viac cieľov na rovnakej cene, vzorka ich nerozlíši")
+        else
+            array.push(names, name)
+            array.push(targets, target)
+            array.push(mids, mid)
+            array.push(probs, prob)
+            array.push(notes, note)
+            array.push(kinds, kind)
+
+// percento s počtom nôh, z ktorých je vypočítané
+sc_prob_txt(float prob, int cnt) =>
+    str.tostring(prob, "#") + " % z " + str.tostring(cnt) + (cnt < SC_WEAK_N ? " ⚠" : "")
 
 sc_state_name(int s, int state) =>
     if s == 1
@@ -956,6 +972,8 @@ if showScen and barstate.islast
     int s = 0
     float B = na
     int barsElapsed = 0
+    int nAll = 0   // nohy vo vzorke (návrat, zlyhanie)
+    int nSurv = 0  // nohy, z ktorých sú percentá cieľov v smere nohy
 
     if ready
         B := array.get(scTp, n - 1)
@@ -1022,8 +1040,11 @@ if showScen and barstate.islast
         for v in mLeg
             if v >= progPips
                 array.push(surv, v)
-        if array.size(surv) == 0
+        bool noSurv = array.size(surv) == 0
+        if noSurv
             surv := array.copy(mLeg)
+        nAll := m
+        nSurv := array.size(surv)
 
         float p25 = percentile_arr(surv, 0.25)
         float p50 = percentile_arr(surv, 0.50)
@@ -1055,7 +1076,7 @@ if showScen and barstate.islast
         // --- texty do tabuľky ---
         string dirTxt = s == 1 ? "▲ BUY noha od dna " : "▼ SELL noha od vrchu "
         diagTxt := dirTxt + str.tostring(B, "#.##") + " (" + str.tostring(barsElapsed) + " b, postup " + str.tostring(progPips, "#.0") + "p) · štruktúra: " + sc_state_name(s, curState)
-        statTxt := m == 0 ? "Podobné nohy: 0 (ešte málo histórie, potrebných 7+ obratov)" : "Podobné nohy: " + str.tostring(m) + " z " + str.tostring(totalDir) + (useState ? " (zhodná štruktúra)" : " (slabá vzorka, všetky nohy smeru)") + " · prieraz T1 historicky " + fmt_num(breakRate, "#") + " % · " + (s == 1 ? "dno" : "vrch") + " potom drží " + fmt_num(holdRate, "#") + " % · medián nohy " + fmt_num(p50, "#.0") + "p · medián návratu " + (na(retrMed) ? "-" : str.tostring(retrMed * 100, "#") + " %")
+        statTxt := m == 0 ? "Podobné nohy: 0 (ešte málo histórie, potrebných 7+ obratov)" : "Podobné nohy: " + str.tostring(m) + " z " + str.tostring(totalDir) + (useState ? " (zhodná štruktúra)" : " (slabá vzorka, všetky nohy smeru)") + " · prieraz T1 historicky " + fmt_num(breakRate, "#") + " % · " + (s == 1 ? "dno" : "vrch") + " potom drží " + fmt_num(holdRate, "#") + " % · medián nohy " + fmt_num(p50, "#.0") + "p · medián návratu " + (na(retrMed) ? "-" : str.tostring(retrMed * 100, "#") + " %") + (noSurv ? " · ⚠ žiadna podobná noha nedošla tak ďaleko, percentá sú z celej vzorky" : " · percentá cieľov z " + str.tostring(nSurv) + " nôh" + (nSurv < SC_WEAK_N ? " ⚠ SLABÁ VZORKA" : ""))
 
         condA := (s == 1 ? "Vyššie dno než predošlé " : "Nižší vrch než predošlý ") + str.tostring(prevSame, "#.##") + ": " + (bitA ? "✓ " : "✗ ") + str.tostring(B, "#.##") + (bitA ? (s == 1 ? " → podmienka rastu splnená" : " → podmienka poklesu splnená") : (s == 1 ? " → rast potrebuje najprv vyššie dno" : " → pokles potrebuje najprv nižší vrch"))
         condAColor := color.new(bitA ? color.green : color.red, 60)
@@ -1105,7 +1126,7 @@ if showScen and barstate.islast
                 int kind = array.get(vKind, vi)
                 color c = color.from_gradient(nz(prob, 0), 0, 100, scenColorLow, scenColorHigh)
                 int w = prob >= 60 ? 3 : prob >= 35 ? 2 : 1
-                string tag = "V" + str.tostring(k + 1) + " " + array.get(vName, vi) + " · " + str.tostring(tgt, "#.##") + " · " + (tgt >= close ? "+" : "-") + str.tostring(math.abs(tgt - close) / pip, "#.0") + "p · " + str.tostring(prob, "#") + " %"
+                string tag = "V" + str.tostring(k + 1) + " " + array.get(vName, vi) + " · " + str.tostring(tgt, "#.##") + " · " + (tgt >= close ? "+" : "-") + str.tostring(math.abs(tgt - close) / pip, "#.0") + "p · " + sc_prob_txt(prob, kind == 0 ? nSurv : nAll)
                 if kind == 1 and not na(mid)
                     int eta1 = sc_eta(s * (mid - close) / pip, medSpeed, medBars, barsElapsed)
                     int eta2 = math.max(2, math.round(nz(retrMed, 0.5) * nz(medBars, 10)))
@@ -1161,7 +1182,7 @@ if showScen and barstate.islast
                 sc_cell(scTable, 1, row, array.get(vName, vi), cellBg, color.white)
                 sc_cell(scTable, 2, row, str.tostring(tgt, "#.##") + (kind == 1 and not na(mid) ? " (cez " + str.tostring(mid, "#.##") + ")" : ""), cellBg, color.white)
                 sc_cell(scTable, 3, row, (tgt >= close ? "+" : "-") + str.tostring(math.abs(tgt - close) / pip, "#.0") + "p", cellBg, color.white)
-                sc_cell(scTable, 4, row, str.tostring(prob, "#") + " %", color.new(c, 30), color.black)
+                sc_cell(scTable, 4, row, sc_prob_txt(prob, kind == 0 ? nSurv : nAll), color.new(c, 30), color.black)
                 sc_cell(scTable, 5, row, "~" + str.tostring(eta), cellBg, color.white)
                 sc_cell(scTable, 6, row, array.get(vNote, vi), cellBg, color.white)
 
